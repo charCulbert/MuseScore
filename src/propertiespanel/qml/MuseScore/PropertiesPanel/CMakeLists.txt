@@ -134,6 +134,8 @@ qt_add_qml_module(propertiespanel_qml
         notation/lines/slurandtiesettingsmodel.h
         notation/lines/chordbracketsettingsmodel.cpp
         notation/lines/chordbracketsettingsmodel.h
+        notation/lines/bowpressuresettingsmodel.cpp
+        notation/lines/bowpressuresettingsmodel.h
         notation/lines/textlinesettingsmodel.cpp
         notation/lines/textlinesettingsmodel.h
         notation/lines/vibratosettingsmodel.cpp
@@ -335,6 +337,7 @@ qt_add_qml_module(propertiespanel_qml
         notation/lines/SlurAndTieSettings.qml
         notation/lines/ChordBracketSettings.qml
         notation/lines/VibratoSettings.qml
+        notation/lines/BowPressureSettings.qml
         notation/lines/LyricsLineSettings.qml
         notation/lyrics/LyricsSettings.qml
         notation/markers/MarkerSettings.qml

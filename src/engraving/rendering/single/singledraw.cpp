@@ -41,6 +41,7 @@
 #include "dom/barline.h"
 #include "dom/beam.h"
 #include "dom/bend.h"
+#include "dom/bowpressure.h"
 #include "dom/bracket.h"
 #include "dom/breath.h"
 
@@ -181,6 +182,8 @@ void SingleDraw::drawItem(const EngravingItem* item, Painter* painter, const Pai
     case ElementType::BEAM:         draw(item_cast<const Beam*>(item), painter, opt);
         break;
     case ElementType::BEND:         draw(item_cast<const Bend*>(item), painter, opt);
+        break;
+    case ElementType::BOW_PRESSURE_SEGMENT: draw(item_cast<const BowPressureSegment*>(item), painter, opt);
         break;
     case ElementType::BRACKET:      draw(item_cast<const Bracket*>(item), painter, opt);
         break;
@@ -993,6 +996,14 @@ void SingleDraw::draw(const Bend* item, Painter* painter, const PaintOptions& op
         x = x2;
         y = y2;
     }
+}
+
+void SingleDraw::draw(const BowPressureSegment* item, Painter* painter, const PaintOptions& opt)
+{
+    TRACE_DRAW_ITEM;
+    painter->setBrush(Brush(item->spanner()->curColor(opt)));
+    painter->setNoPen();
+    painter->drawPolygon(item->ldata()->polygon);
 }
 
 void SingleDraw::draw(const Bracket* item, Painter* painter, const PaintOptions& opt)

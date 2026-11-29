@@ -44,6 +44,7 @@
 #include "dom/barline.h"
 #include "dom/beam.h"
 #include "dom/bend.h"
+#include "dom/bowpressure.h"
 #include "dom/box.h"
 #include "dom/bracket.h"
 #include "dom/breath.h"
@@ -206,6 +207,8 @@ void TDraw::drawItem(const EngravingItem* item, Painter* painter, const PaintOpt
     case ElementType::BEAM:         draw(item_cast<const Beam*>(item), painter, opt);
         break;
     case ElementType::BEND:         draw(item_cast<const Bend*>(item), painter, opt);
+        break;
+    case ElementType::BOW_PRESSURE_SEGMENT: draw(item_cast<const BowPressureSegment*>(item), painter, opt);
         break;
     case ElementType::HBOX:         draw(item_cast<const HBox*>(item), painter, opt);
         break;
@@ -1057,6 +1060,15 @@ void TDraw::draw(const Bend* item, Painter* painter, const PaintOptions& opt)
         x = x2;
         y = y2;
     }
+}
+
+void TDraw::draw(const BowPressureSegment* item, Painter* painter, const PaintOptions& opt)
+{
+    TRACE_DRAW_ITEM;
+    const BowPressure* bowPressure = item->bowPressure();
+    painter->setBrush(Brush(item->curColor(bowPressure->visible(), bowPressure->lineColor(), opt)));
+    painter->setNoPen();
+    painter->drawPolygon(item->ldata()->polygon);
 }
 
 void TDraw::draw(const Box* item, Painter* painter, const PaintOptions& opt)

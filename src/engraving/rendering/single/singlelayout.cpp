@@ -42,6 +42,7 @@
 #include "dom/bagpembell.h"
 #include "dom/barline.h"
 #include "dom/bend.h"
+#include "dom/bowpressure.h"
 #include "dom/bracket.h"
 #include "dom/breath.h"
 #include "dom/capo.h"
@@ -140,6 +141,8 @@ void SingleLayout::layoutItem(EngravingItem* item)
     case ElementType::BAR_LINE:     layout(toBarLine(item), ctx);
         break;
     case ElementType::BEND:         layout(toBend(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE: layout(toBowPressure(item), ctx);
         break;
     case ElementType::BRACKET:      layout(toBracket(item), ctx);
         break;
@@ -277,6 +280,8 @@ void SingleLayout::layoutItem(EngravingItem* item)
 void SingleLayout::layoutLineSegment(LineSegment* item, const Context& ctx)
 {
     switch (item->type()) {
+    case ElementType::BOW_PRESSURE_SEGMENT: layout(toBowPressureSegment(item), ctx);
+        break;
     case ElementType::GRADUAL_TEMPO_CHANGE_SEGMENT: layout(toGradualTempoChangeSegment(item), ctx);
         break;
     case ElementType::HAIRPIN_SEGMENT:   layout(toHairpinSegment(item), ctx);
@@ -748,6 +753,27 @@ void SingleLayout::layout(Bend* item, const Context&)
     bb.adjust(-lw, -lw, lw, lw);
     ldata->setBbox(bb);
     ldata->setPos(0.0, 0.0);
+}
+
+void SingleLayout::layout(BowPressure* item, const Context& ctx)
+{
+    layoutLine(item, ctx);
+}
+
+void SingleLayout::layout(BowPressureSegment* item, const Context&)
+{
+    BowPressureSegment::LayoutData* ldata = item->mutldata();
+
+    const double height = item->bowPressure()->bowPressureHeight().val() * item->spatium();
+    const double width = item->pos2().x();
+
+    PolygonF& polygon = ldata->polygon;
+    polygon.clear();
+    polygon << PointF(0.0, 0.0) << PointF(width, 0.0) << PointF(width * 0.5, height);
+
+    ldata->setPos(PointF());
+    ldata->setBbox(polygon.boundingRect());
+    item->setOffset(PointF());
 }
 
 void SingleLayout::layout(Bracket* item, const Context& ctx)

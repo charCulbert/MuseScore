@@ -1614,6 +1614,7 @@ void Score::deleteItem(EngravingItem* el)
     case ElementType::PICK_SCRAPE_SEGMENT:
     case ElementType::GUITAR_BEND_SEGMENT:
     case ElementType::HAMMER_ON_PULL_OFF_SEGMENT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
     {
         el = toSpannerSegment(el)->spanner();
         if (el->isTie()) {
@@ -2038,6 +2039,7 @@ void Score::deleteOrShortenOutSpannersFromRange(const Fraction& t1, const Fracti
         ElementType::OTTAVA,
         ElementType::TRILL,
         ElementType::VIBRATO,
+        ElementType::BOW_PRESSURE,
     };
 
     // undoRemoveElement and undoChangeProperty also handle linked elements, so we need
@@ -4359,7 +4361,8 @@ void Score::undoAddElement(EngravingItem* element, bool addToLinkedStaves, bool 
             && et != ElementType::FIGURED_BASS
             && et != ElementType::CLEF
             && et != ElementType::AMBITUS
-            && et != ElementType::PLAY_COUNT_TEXT)
+            && et != ElementType::PLAY_COUNT_TEXT
+            && et != ElementType::BOW_PRESSURE)
         ) {
         doUndoAddElement(element);
         return;
@@ -4405,7 +4408,8 @@ void Score::undoAddElement(EngravingItem* element, bool addToLinkedStaves, bool 
             ElementType::LYRICS,
             ElementType::PARTIAL_LYRICSLINE,
             ElementType::CLEF,
-            ElementType::AMBITUS
+            ElementType::AMBITUS,
+            ElementType::BOW_PRESSURE
         };
 
         track_idx_t linkedTrack = ostaff->getLinkedTrackInStaff(staff, strack);
@@ -4624,7 +4628,8 @@ void Score::undoAddElement(EngravingItem* element, bool addToLinkedStaves, bool 
                    || element->isLetRing()
                    || element->isPalmMute()
                    || element->isWhammyBar()
-                   || element->isPartialLyricsLine()) {
+                   || element->isPartialLyricsLine()
+                   || element->isBowPressure()) {
             Spanner* sp   = toSpanner(element);
             Spanner* nsp  = toSpanner(ne);
             track_idx_t tr2 = sp->effectiveTrack2();

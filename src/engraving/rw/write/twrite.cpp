@@ -50,6 +50,7 @@
 #include "dom/barline.h"
 #include "dom/beam.h"
 #include "dom/bend.h"
+#include "dom/bowpressure.h"
 #include "dom/box.h"
 #include "dom/bracket.h"
 #include "dom/breath.h"
@@ -197,6 +198,8 @@ void TWrite::writeItem(const EngravingItem* item, XmlWriter& xml, WriteContext& 
     case ElementType::BEAM:         write(item_cast<const Beam*>(item), xml, ctx);
         break;
     case ElementType::BEND:         write(item_cast<const Bend*>(item), xml, ctx);
+        break;
+    case ElementType::BOW_PRESSURE: write(item_cast<const BowPressure*>(item), xml, ctx);
         break;
     case ElementType::HBOX:         write(item_cast<const HBox*>(item), xml, ctx);
         break;
@@ -929,6 +932,16 @@ void TWrite::write(const Bend* item, XmlWriter& xml, WriteContext& ctx)
     writeStyledProperties(item, xml);
     writeProperty(item, xml, Pid::PLAY);
     writeItemProperties(item, xml, ctx);
+    xml.endElement();
+}
+
+void TWrite::write(const BowPressure* item, XmlWriter& xml, WriteContext& ctx)
+{
+    if (!ctx.canWrite(item)) {
+        return;
+    }
+    xml.startElement(item);
+    writeProperties(static_cast<const SLine*>(item), xml, ctx);
     xml.endElement();
 }
 

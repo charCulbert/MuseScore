@@ -220,6 +220,8 @@ enum class ElementType : unsigned char {
     TAPPING_TEXT,
     JIANPU_OCTAVE_DOT,
     JIANPU_DURATION_LINE,
+    BOW_PRESSURE,
+    BOW_PRESSURE_SEGMENT,
 
     STAVE_SHARING_CHANGE,
 
@@ -290,6 +292,8 @@ constexpr bool autoplaceAppliesToType(ElementType type)
     case ElementType::TAPPING:
     case ElementType::TAPPING_HALF_SLUR:
     case ElementType::TAPPING_HALF_SLUR_SEGMENT:
+    case ElementType::BOW_PRESSURE:
+    case ElementType::BOW_PRESSURE_SEGMENT:
 
     // Measure/system attachments
     case ElementType::MEASURE_NUMBER:

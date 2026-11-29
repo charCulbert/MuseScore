@@ -155,6 +155,7 @@ public:
         TYPE_SYMBOL,
         TYPE_NOTELINE,
         TYPE_PLAY_COUNT_TEXT,
+        TYPE_BOW_PRESSURE,
     };
     Q_ENUM(PropertiesPanelModelType)
 

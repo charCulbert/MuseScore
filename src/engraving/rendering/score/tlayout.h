@@ -121,6 +121,7 @@ class EngravingItem;
 
 class BagpipeEmbellishment;
 class Beam;
+class BowPressureSegment;
 
 class Chord;
 
@@ -223,6 +224,7 @@ public:
     static void layoutBeam(Beam* item, const LayoutContext& ctx);
     static void layoutBeam1(Beam* item, LayoutContext& ctx);
     static void layoutBend(const Bend* item, Bend::LayoutData* ldata);
+    static void layoutBowPressureSegment(BowPressureSegment* item, LayoutContext& ctx);
 
     static void layoutHBox(const HBox* item, HBox::LayoutData* ldata, const LayoutContext& ctx);
     static void layoutVBox(const VBox* item, VBox::LayoutData* ldata, const LayoutContext& ctx);

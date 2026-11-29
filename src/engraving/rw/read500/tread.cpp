@@ -40,6 +40,7 @@
 #include "../../dom/barline.h"
 #include "../../dom/beam.h"
 #include "../../dom/bend.h"
+#include "../../dom/bowpressure.h"
 #include "../../dom/box.h"
 #include "../../dom/bracket.h"
 #include "../../dom/breath.h"
@@ -180,6 +181,8 @@ void TRead::readItem(EngravingItem* item, XmlReader& xml, ReadContext& ctx)
     case ElementType::BEAM: read(item_cast<Beam*>(item), xml, ctx);
         break;
     case ElementType::BEND: read(item_cast<Bend*>(item), xml, ctx);
+        break;
+    case ElementType::BOW_PRESSURE: read(item_cast<BowPressure*>(item), xml, ctx);
         break;
     case ElementType::HBOX: read(item_cast<HBox*>(item), xml, ctx);
         break;
@@ -2095,6 +2098,17 @@ void TRead::read(Bend* b, XmlReader& e, ReadContext& ctx)
         } else if (tag == "play") {
             b->setPlayBend(e.readBool());
         } else if (!readItemProperties(b, e, ctx)) {
+            e.unknown();
+        }
+    }
+}
+
+void TRead::read(BowPressure* b, XmlReader& e, ReadContext& ctx)
+{
+    b->eraseSpannerSegments();
+
+    while (e.readNextStartElement()) {
+        if (!readProperties(static_cast<SLine*>(b), e, ctx)) {
             e.unknown();
         }
     }
