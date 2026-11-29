@@ -1,0 +1,167 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-only
+ * MuseScore-Studio-CLA-applies
+ *
+ * MuseScore Studio
+ * Music Composition & Notation
+ *
+ * Copyright (C) 2026 MuseScore Limited and others
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include <gtest/gtest.h>
+
+#include "engraving/dom/bowpressure.h"
+#include "engraving/dom/factory.h"
+#include "engraving/dom/layoutbreak.h"
+#include "engraving/dom/masterscore.h"
+#include "engraving/dom/measure.h"
+#include "engraving/editing/transaction/transaction.h"
+
+#include "utils/scorerw.h"
+
+using namespace mu::engraving;
+
+// The tests reuse linked-hairpin-range.mscx from here: one staff, three measures of rests, no lines
+static const String SPANNERS_DATA_DIR(u"spanners_data/");
+
+namespace {
+BowPressure* addBowPressure(MasterScore* score, Fraction ticks)
+{
+    BowPressure* bowPressure = Factory::createBowPressure(score->dummy());
+    bowPressure->setTrack(0);
+    bowPressure->setTrack2(0);
+    bowPressure->setTick(Fraction(0, 1));
+    bowPressure->setTicks(ticks);
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        score->undoAddElement(bowPressure);
+    });
+    return bowPressure;
+}
+
+void addLineBreakAfterFirstMeasure(MasterScore* score)
+{
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        LayoutBreak* lineBreak = Factory::createLayoutBreak(score->firstMeasure());
+        lineBreak->setLayoutBreakType(LayoutBreakType::LINE);
+        lineBreak->setTrack(0);
+        score->undoAddElement(lineBreak);
+    });
+}
+}
+
+class Engraving_BowPressureTests : public ::testing::Test
+{
+};
+
+TEST_F(Engraving_BowPressureTests, layoutDataStoresTriangle)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
+
+    ASSERT_EQ(bowPressure->spannerSegments().size(), 1u);
+    const BowPressureSegment* segment = toBowPressureSegment(bowPressure->frontSegment());
+    const PolygonF& polygon = segment->ldata()->polygon;
+    const double width = segment->pos2().x();
+    const double height = bowPressure->bowPressureHeight().val() * segment->spatium();
+
+    // The top edge is flat and both ends taper to zero; the apex points down, halfway along
+    ASSERT_EQ(polygon.size(), 5u);
+    EXPECT_DOUBLE_EQ(polygon.at(0).y(), -height);
+    EXPECT_DOUBLE_EQ(polygon.at(1).y(), -height);
+    EXPECT_DOUBLE_EQ(polygon.at(2).y(), -height);
+    EXPECT_DOUBLE_EQ(polygon.at(3).x(), width / 2);
+    EXPECT_DOUBLE_EQ(polygon.at(3).y(), 0.0);
+    EXPECT_DOUBLE_EQ(polygon.at(4).y(), -height);
+}
+
+TEST_F(Engraving_BowPressureTests, layoutDataContinuesTriangleAcrossSystemBreak)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    addLineBreakAfterFirstMeasure(score.get());
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(3, 1));
+
+    // The break is a third of the way through, so the apex is in the second system
+    ASSERT_EQ(bowPressure->spannerSegments().size(), 2u);
+    const PolygonF& first = toBowPressureSegment(bowPressure->spannerSegments().at(0))->ldata()->polygon;
+    const PolygonF& second = toBowPressureSegment(bowPressure->spannerSegments().at(1))->ldata()->polygon;
+    ASSERT_EQ(first.size(), 4u);
+    ASSERT_EQ(second.size(), 5u);
+
+    const double height = bowPressure->bowPressureHeight().val() * bowPressure->spatium();
+    EXPECT_DOUBLE_EQ(first.at(3).y(), -height);
+    EXPECT_NEAR(first.at(2).y(), -height / 3, 1e-9);
+    EXPECT_NEAR(second.at(4).y(), first.at(2).y(), 1e-9);
+    EXPECT_DOUBLE_EQ(second.at(3).y(), 0.0);
+    EXPECT_DOUBLE_EQ(second.at(2).y(), -height);
+}
+
+TEST_F(Engraving_BowPressureTests, apexOnSystemBreakBelongsToLaterSegment)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    addLineBreakAfterFirstMeasure(score.get());
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
+
+    // The break is halfway through, exactly at the apex: only the second segment has it
+    ASSERT_EQ(bowPressure->spannerSegments().size(), 2u);
+    const BowPressureSegment* first = toBowPressureSegment(bowPressure->spannerSegments().at(0));
+    const BowPressureSegment* second = toBowPressureSegment(bowPressure->spannerSegments().at(1));
+    EXPECT_FALSE(first->ldata()->apex);
+    ASSERT_TRUE(second->ldata()->apex);
+    EXPECT_DOUBLE_EQ(second->ldata()->apex->x(), 0.0);
+    EXPECT_EQ(second->ldata()->polygon.size(), 4u);
+}
+
+TEST_F(Engraving_BowPressureTests, placedBelowKeepsFlatEdgeOnTop)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
+
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        bowPressure->undoChangeProperty(Pid::PLACEMENT, PlacementV::BELOW);
+    });
+
+    // Below the staff the triangle isn't mirrored: the flat edge stays on top and the apex points down, away from the staff.
+    const BowPressureSegment* segment = toBowPressureSegment(bowPressure->frontSegment());
+    const double height = bowPressure->bowPressureHeight().val() * segment->spatium();
+    ASSERT_TRUE(segment->ldata()->apex);
+    EXPECT_DOUBLE_EQ(segment->ldata()->polygon.front().y(), 0.0);
+    EXPECT_DOUBLE_EQ(segment->ldata()->apex->y(), height);
+}
+
+TEST_F(Engraving_BowPressureTests, heightChangeResizesTriangle)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
+    const double defaultHeight = bowPressure->bowPressureHeight().val() * bowPressure->spatium();
+
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_HEIGHT, Spatium(4.0));
+    });
+    const BowPressureSegment* segment = toBowPressureSegment(bowPressure->frontSegment());
+    ASSERT_TRUE(segment->ldata()->apex);
+    EXPECT_DOUBLE_EQ(segment->ldata()->polygon.front().y(), -4.0 * segment->spatium());
+    EXPECT_DOUBLE_EQ(segment->ldata()->apex->y(), 0.0);
+
+    score->undoRedo(true, nullptr);
+    segment = toBowPressureSegment(bowPressure->frontSegment());
+    ASSERT_TRUE(segment->ldata()->apex);
+    EXPECT_DOUBLE_EQ(segment->ldata()->polygon.front().y(), -defaultHeight);
+    EXPECT_DOUBLE_EQ(segment->ldata()->apex->y(), 0.0);
+}

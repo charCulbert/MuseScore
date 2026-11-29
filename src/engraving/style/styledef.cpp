@@ -405,7 +405,10 @@ const std::array<StyleDef::StyleValue, size_t(Sid::STYLES)> StyleDef::styleValue
     styleDef(vibratoPosAbove,                            PointF(.0, -1)),
     styleDef(vibratoPosBelow,                            PointF(.0, 1)),
 
-    styleDef(bowPressureHeight,                          1.0_sp),
+    styleDef(bowPressurePlacement,                       PlacementV::ABOVE),
+    styleDef(bowPressurePosAbove,                        PointF(.0, -1)),
+    styleDef(bowPressurePosBelow,                        PointF(.0, 1)),
+    styleDef(bowPressureHeight,                          1.3_sp),
 
     styleDef(harmonyFretDist,                            1.0_sp),
     styleDef(minHarmonyDistance,                         0.5_sp),
@@ -2078,6 +2081,7 @@ const std::array<StyleDef::StyleValue, size_t(Sid::STYLES)> StyleDef::styleValue
     styleDef(systemTextLineMinDistance,                  0.7_sp),
     styleDef(trillMinDistance,                           0.5_sp),
     styleDef(vibratoMinDistance,                         1.0_sp),
+    styleDef(bowPressureMinDistance,                     1.0_sp),
     styleDef(voltaMinDistance,                           1.0_sp),
     styleDef(figuredBassMinDistance,                     0.5_sp),
     styleDef(tupletMinDistance,                          0.5_sp),

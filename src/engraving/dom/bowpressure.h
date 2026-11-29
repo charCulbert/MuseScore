@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include "line.h"
 
 namespace mu::engraving {
@@ -40,6 +42,12 @@ public:
     BowPressure* bowPressure() const { return toBowPressure(spanner()); }
 
     PropertyDelegate resolvePropertyDelegate(Pid) const override;
+
+    struct LayoutData : public LineSegment::LayoutData {
+        PolygonF polygon;
+        std::optional<PointF> apex; // Only on the segment that contains the apex, relative to pos()
+    };
+    DECLARE_LAYOUTDATA_METHODS(BowPressureSegment)
 };
 
 /// Bow pressure triangle; its thickness indicates the amount of bow pressure.
@@ -63,6 +71,9 @@ public:
 
     PropertyValue getProperty(Pid propertyId) const override;
     bool setProperty(Pid propertyId, const PropertyValue&) override;
+
+protected:
+    Sid defaultPosSid() const override;
 
 private:
     Spatium m_bowPressureHeight;

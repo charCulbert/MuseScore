@@ -34,6 +34,7 @@ class BagpipeEmbellishment;
 class BarLine;
 class Beam;
 class Bend;
+class BowPressureSegment;
 
 class Box;
 class HBox;
@@ -205,6 +206,7 @@ private:
     static void draw(const BarLine* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const Beam* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const Bend* item, muse::draw::Painter* painter, const PaintOptions& opt);
+    static void draw(const BowPressureSegment* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const Box* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const HBox* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const VBox* item, muse::draw::Painter* painter, const PaintOptions& opt);

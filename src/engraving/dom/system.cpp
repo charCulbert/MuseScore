@@ -569,6 +569,7 @@ void System::add(EngravingItem* el)
     case ElementType::GUITAR_BEND_HOLD_SEGMENT:
     case ElementType::HAMMER_ON_PULL_OFF_SEGMENT:
     case ElementType::TAPPING_HALF_SLUR_SEGMENT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
     {
         SpannerSegment* ss = toSpannerSegment(el);
 #ifndef NDEBUG
@@ -650,6 +651,7 @@ void System::remove(EngravingItem* el)
     case ElementType::NOTELINE_SEGMENT:
     case ElementType::GUITAR_BEND_SEGMENT:
     case ElementType::GUITAR_BEND_HOLD_SEGMENT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
     {
         SpannerSegment* ss = toSpannerSegment(el);
         if (!muse::remove(m_spannerSegments, ss)) {

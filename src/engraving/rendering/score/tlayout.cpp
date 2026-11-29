@@ -229,6 +229,10 @@ void TLayout::layoutItem(EngravingItem* item, LayoutContext& ctx)
     case ElementType::BEND:
         layoutBend(item_cast<const Bend*>(item), static_cast<Bend::LayoutData*>(ldata));
         break;
+    case ElementType::BOW_PRESSURE:     layoutLine(item_cast<BowPressure*>(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE_SEGMENT: layoutBowPressureSegment(item_cast<BowPressureSegment*>(item), ctx);
+        break;
     case ElementType::HBOX:
         layoutHBox(item_cast<const HBox*>(item), static_cast<HBox::LayoutData*>(ldata), ctx);
         break;
@@ -1404,6 +1408,68 @@ void TLayout::layoutBend(const Bend* item, Bend::LayoutData* ldata)
 
     ldata->setBbox(bb);
     ldata->setPos(PointF());
+}
+
+void TLayout::layoutBowPressureSegment(BowPressureSegment* item, LayoutContext&)
+{
+    LAYOUT_CALL_ITEM(item);
+    BowPressureSegment::LayoutData* ldata = item->mutldata();
+    const BowPressure* bowPressure = item->bowPressure();
+
+    if (bowPressure->placeBelow()) {
+        ldata->setPosY(item->staff() ? item->staff()->staffHeight(item->tick()) : 0.0);
+    }
+    ldata->move(item->defaultPos());
+    ldata->moveY(item->staffOffsetY());
+
+    // How far through the triangle each end of this segment is, from 0 (start) to 1 (end).
+    // Across a system break this is measured in ticks, so the thickness carries on into the next system.
+    double startProgress = 0.0;
+    double endProgress = 1.0;
+    const System* system = item->system();
+    const Fraction ticks = bowPressure->ticks();
+    if (system && ticks.isNotZero()) {
+        if (!item->isSingleBeginType()) {
+            startProgress = ((system->firstMeasure()->tick() - bowPressure->tick()) / ticks).toDouble();
+        }
+        if (!item->isSingleEndType()) {
+            endProgress = ((system->lastMeasure()->endTick() - bowPressure->tick()) / ticks).toDouble();
+        }
+    }
+
+    // Thickness changes linearly from 0 at either end to the full height at the apex
+    static constexpr double APEX_PROGRESS = 0.5;
+    const double height = bowPressure->bowPressureHeight().val() * item->spatium();
+    auto thickness = [height](double progress) {
+        if (progress <= APEX_PROGRESS) {
+            return APEX_PROGRESS > 0.0 ? height * progress / APEX_PROGRESS : height;
+        }
+        return height * (1.0 - progress) / (1.0 - APEX_PROGRESS);
+    };
+
+    // The flat edge is on top and the apex points down, both above and below the staff
+    const double width = item->pos2().x();
+    const double flatY = bowPressure->placeAbove() ? -height : 0.0;
+
+    // When the apex falls on a system break, it belongs to the later segment
+    ldata->apex.reset();
+    if (startProgress <= APEX_PROGRESS && APEX_PROGRESS < endProgress) {
+        const double apexX = width * (APEX_PROGRESS - startProgress) / (endProgress - startProgress);
+        ldata->apex = PointF(apexX, flatY + height);
+    }
+
+    PolygonF& polygon = ldata->polygon;
+    polygon.clear();
+    polygon << PointF(0.0, flatY) << PointF(width, flatY)
+            << PointF(width, flatY + thickness(endProgress));
+    if (ldata->apex && ldata->apex->x() > 0.0) {
+        polygon << *ldata->apex;
+    }
+    polygon << PointF(0.0, flatY + thickness(startProgress));
+
+    ldata->setBbox(polygon.boundingRect());
+
+    Autoplace::autoplaceSpannerSegment(item, ldata);
 }
 
 void TLayout::layoutHBox(const HBox* item, HBox::LayoutData* ldata, const LayoutContext& ctx)

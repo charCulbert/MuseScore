@@ -32,6 +32,7 @@
 
 #include "../../dom/barline.h"
 #include "../../dom/bend.h"
+#include "../../dom/bowpressure.h"
 #include "../../dom/box.h"
 #include "../../dom/bracket.h"
 #include "../../dom/breath.h"
@@ -223,6 +224,7 @@ public:
     static void layoutBeam(Beam* item, const LayoutContext& ctx);
     static void layoutBeam1(Beam* item, LayoutContext& ctx);
     static void layoutBend(const Bend* item, Bend::LayoutData* ldata);
+    static void layoutBowPressureSegment(BowPressureSegment* item, LayoutContext& ctx);
 
     static void layoutHBox(const HBox* item, HBox::LayoutData* ldata, const LayoutContext& ctx);
     static void layoutVBox(const VBox* item, VBox::LayoutData* ldata, const LayoutContext& ctx);
