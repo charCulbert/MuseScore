@@ -23,11 +23,16 @@
 #include "bowpressure.h"
 
 #include "dummyparent.h"
+#include "../editing/elementeditdata.h"
 
 using namespace mu;
 using namespace mu::engraving;
 
 namespace mu::engraving {
+// The same range as the Properties panel's Height control
+static constexpr double MIN_HEIGHT = 0.1;
+static constexpr double MAX_HEIGHT = 10.0;
+
 BowPressureSegment::BowPressureSegment(BowPressure* sp)
     : LineSegment(ElementType::BOW_PRESSURE_SEGMENT, sp, ElementFlag::MOVABLE | ElementFlag::ON_STAFF)
 {
@@ -39,6 +44,56 @@ PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
         return PropertyDelegate(spanner());
     }
     return LineSegment::resolvePropertyDelegate(pid);
+}
+
+// The height grip only exists on the segment that contains the apex
+int BowPressureSegment::gripsCount() const
+{
+    return ldata()->apex ? 4 : 3;
+}
+
+std::vector<PointF> BowPressureSegment::gripsPositions(const EditData&) const
+{
+    std::vector<PointF> grips = LineSegment::gripsPositions();
+
+    // The start and end grips sit on the triangle's tips, which are on the flat edge
+    const PolygonF& polygon = ldata()->polygon;
+    const double flatY = polygon.empty() ? 0.0 : polygon.front().y();
+    grips[int(Grip::START)].ry() += flatY;
+    grips[int(Grip::END)].ry() += flatY;
+
+    // The height grip sits on the edge away from the staff, which is the one that moves as the height changes:
+    // the flat edge above the staff, the apex below it. It is kept inside the segment, so it never covers the start or end grip.
+    if (ldata()->apex) {
+        const double width = std::max(pos2().x(), 0.0);
+        const double inset = std::min(spatium(), width / 3);
+        const double x = std::clamp(ldata()->apex->x(), inset, width - inset);
+        const double y = bowPressure()->placeAbove() ? flatY : ldata()->apex->y();
+        grips[int(Grip::APERTURE)] = PointF(x, y) + pagePos();
+    }
+    return grips;
+}
+
+void BowPressureSegment::startDragGrip(EditData& ed)
+{
+    LineSegment::startDragGrip(ed);
+    ElementEditDataPtr eed = ed.getData(this);
+    if (eed) {
+        eed->pushProperty(Pid::BOW_PRESSURE_HEIGHT);
+    }
+}
+
+void BowPressureSegment::dragGrip(EditData& ed)
+{
+    if (ed.curGrip == Grip::APERTURE) {
+        // Dragging the grip away from the staff makes the triangle taller
+        const double sign = bowPressure()->placeAbove() ? -1.0 : 1.0;
+        const double newHeight = bowPressure()->bowPressureHeight().val() + sign * ed.evtDelta.y() / spatium();
+        bowPressure()->setBowPressureHeight(Spatium(std::clamp(newHeight, MIN_HEIGHT, MAX_HEIGHT)));
+        triggerLayout();
+        return;
+    }
+    LineSegment::dragGrip(ed);
 }
 
 static const ElementStyle bowPressureStyle {

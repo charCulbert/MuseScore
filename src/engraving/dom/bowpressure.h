@@ -43,6 +43,11 @@ public:
 
     PropertyDelegate resolvePropertyDelegate(Pid) const override;
 
+    int gripsCount() const override;
+    std::vector<PointF> gripsPositions(const EditData& = EditData()) const override;
+    void startDragGrip(EditData&) override;
+    void dragGrip(EditData&) override;
+
     struct LayoutData : public LineSegment::LayoutData {
         PolygonF polygon;
         std::optional<PointF> apex; // Only on the segment that contains the apex, relative to pos()

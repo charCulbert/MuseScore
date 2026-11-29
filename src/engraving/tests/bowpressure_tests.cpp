@@ -120,14 +120,20 @@ TEST_F(Engraving_BowPressureTests, apexOnSystemBreakBelongsToLaterSegment)
     addLineBreakAfterFirstMeasure(score.get());
     BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
 
-    // The break is halfway through, exactly at the apex: only the second segment has it
+    // The break is halfway through, exactly at the apex: only the second system has the height grip
     ASSERT_EQ(bowPressure->spannerSegments().size(), 2u);
     const BowPressureSegment* first = toBowPressureSegment(bowPressure->spannerSegments().at(0));
     const BowPressureSegment* second = toBowPressureSegment(bowPressure->spannerSegments().at(1));
     EXPECT_FALSE(first->ldata()->apex);
+    EXPECT_EQ(first->gripsCount(), 3);
+    EXPECT_EQ(second->gripsCount(), 4);
     ASSERT_TRUE(second->ldata()->apex);
     EXPECT_DOUBLE_EQ(second->ldata()->apex->x(), 0.0);
     EXPECT_EQ(second->ldata()->polygon.size(), 4u);
+
+    // The apex is at the start of the second segment, but its grip stays clear of the start grip
+    const std::vector<PointF> grips = second->gripsPositions();
+    EXPECT_GT(grips.at(int(Grip::APERTURE)).x(), grips.at(int(Grip::START)).x());
 }
 
 TEST_F(Engraving_BowPressureTests, placedBelowKeepsFlatEdgeOnTop)
@@ -141,11 +147,49 @@ TEST_F(Engraving_BowPressureTests, placedBelowKeepsFlatEdgeOnTop)
     });
 
     // Below the staff the triangle isn't mirrored: the flat edge stays on top and the apex points down, away from the staff.
+    // The height grip sits on the apex, the edge that moves as the height changes.
     const BowPressureSegment* segment = toBowPressureSegment(bowPressure->frontSegment());
     const double height = bowPressure->bowPressureHeight().val() * segment->spatium();
     ASSERT_TRUE(segment->ldata()->apex);
     EXPECT_DOUBLE_EQ(segment->ldata()->polygon.front().y(), 0.0);
     EXPECT_DOUBLE_EQ(segment->ldata()->apex->y(), height);
+    const std::vector<PointF> grips = segment->gripsPositions();
+    EXPECT_DOUBLE_EQ(grips.at(int(Grip::START)).y(), segment->pagePos().y());
+    EXPECT_DOUBLE_EQ(grips.at(int(Grip::APERTURE)).y(), segment->pagePos().y() + height);
+}
+
+TEST_F(Engraving_BowPressureTests, dragGripChangesHeight)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
+    BowPressureSegment* segment = toBowPressureSegment(bowPressure->frontSegment());
+    const double sp = segment->spatium();
+    auto drag = [&](double dy) {
+        EditData ed(nullptr);
+        ed.curGrip = Grip::APERTURE;
+        ed.evtDelta = PointF(0.0, dy);
+        segment->dragGrip(ed);
+    };
+
+    // Above the staff, dragging up makes the triangle taller
+    bowPressure->setBowPressureHeight(Spatium(2.0));
+    drag(-sp);
+    EXPECT_DOUBLE_EQ(bowPressure->bowPressureHeight().val(), 3.0);
+
+    // Below the staff, dragging down does
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        bowPressure->undoChangeProperty(Pid::PLACEMENT, PlacementV::BELOW);
+    });
+    segment = toBowPressureSegment(bowPressure->frontSegment());
+    drag(sp);
+    EXPECT_DOUBLE_EQ(bowPressure->bowPressureHeight().val(), 4.0);
+
+    // The height stays between 0.1sp and 10sp
+    drag(100 * sp);
+    EXPECT_DOUBLE_EQ(bowPressure->bowPressureHeight().val(), 10.0);
+    drag(-100 * sp);
+    EXPECT_DOUBLE_EQ(bowPressure->bowPressureHeight().val(), 0.1);
 }
 
 TEST_F(Engraving_BowPressureTests, heightChangeResizesTriangle)
