@@ -220,6 +220,8 @@ enum class ElementType : unsigned char {
     TAPPING_TEXT,
     JIANPU_OCTAVE_DOT,
     JIANPU_DURATION_LINE,
+    BOW_PRESSURE,
+    BOW_PRESSURE_SEGMENT,
 
     STAVE_SHARING_CHANGE,
 

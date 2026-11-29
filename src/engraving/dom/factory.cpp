@@ -34,6 +34,7 @@
 #include "barline.h"
 #include "beam.h"
 #include "bend.h"
+#include "bowpressure.h"
 #include "box.h"
 #include "bracket.h"
 #include "breath.h"
@@ -276,6 +277,7 @@ EngravingItem* Factory::doCreateItem(ElementType type, DummyParentOr<EngravingIt
     case ElementType::PARENTHESIS:       return new Parenthesis(parent);
     case ElementType::JIANPU_DURATION_LINE: return new JianpuDurationLine(parentOfTypeOrDummy<ChordRest>(parentItem, dummy));
     case ElementType::JIANPU_OCTAVE_DOT: return new JianpuOctaveDot(parentOfTypeOrDummy<Note>(parentItem, dummy));
+    case ElementType::BOW_PRESSURE:      return new BowPressure(dummy);
 
     case ElementType::TEXTLINE_BASE:
     case ElementType::TEXTLINE_SEGMENT:
@@ -333,6 +335,7 @@ EngravingItem* Factory::doCreateItem(ElementType type, DummyParentOr<EngravingIt
     case ElementType::TAPPING_HALF_SLUR:
     case ElementType::TAPPING_HALF_SLUR_SEGMENT:
     case ElementType::TAPPING_TEXT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
         break;
     }
 
@@ -696,6 +699,8 @@ TripletFeel* Factory::createTripletFeel(DummyParentOr<Segment> parent, TripletFe
 }
 
 CREATE_ITEM_IMPL(Vibrato, DummyParent*)
+
+CREATE_ITEM_IMPL(BowPressure, DummyParent*)
 
 CREATE_ITEM_IMPL(TextLine, DummyParentOr<Note>)
 MAKE_ITEM_IMPL(TextLine, DummyParentOr<Note>);
