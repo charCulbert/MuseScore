@@ -1171,6 +1171,7 @@ void Score::addElement(EngravingItem* element)
     case ElementType::HARMONIC_MARK:
     case ElementType::PICK_SCRAPE:
     case ElementType::PARTIAL_LYRICSLINE:
+    case ElementType::BOW_PRESSURE:
     {
         Spanner* spanner = toSpanner(element);
         addSpanner(spanner);
@@ -1367,6 +1368,7 @@ void Score::removeElement(EngravingItem* element)
     case ElementType::PICK_SCRAPE:
     case ElementType::TEXTLINE:
     case ElementType::HAIRPIN:
+    case ElementType::BOW_PRESSURE:
     {
         Spanner* spanner = toSpanner(element);
         spanner->triggerLayout();

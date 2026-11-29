@@ -35,7 +35,7 @@ BowPressureSegment::BowPressureSegment(BowPressure* sp)
 
 PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
 {
-    if (pid == Pid::BOW_PRESSURE_HEIGHT || pid == Pid::PLACEMENT) {
+    if (pid == Pid::BOW_PRESSURE_HEIGHT) {
         return PropertyDelegate(spanner());
     }
     return LineSegment::resolvePropertyDelegate(pid);
@@ -46,15 +46,15 @@ static const ElementStyle bowPressureStyle {
     { Sid::bowPressureHeight, Pid::BOW_PRESSURE_HEIGHT },
 };
 
+static const ElementStyle bowPressureSegmentStyle {
+    { Sid::bowPressureMinDistance, Pid::MIN_DISTANCE },
+};
+
 BowPressure::BowPressure(DummyParent* parent)
     : SLine(ElementType::BOW_PRESSURE, parent)
 {
     initElementStyle(&bowPressureStyle);
 }
-
-static const ElementStyle bowPressureSegmentStyle {
-    { Sid::bowPressureMinDistance, Pid::MIN_DISTANCE },
-};
 
 LineSegment* BowPressure::createLineSegment()
 {

@@ -23,13 +23,17 @@
 #include <gtest/gtest.h>
 
 #include "engraving/dom/bowpressure.h"
+#include "engraving/dom/excerpt.h"
 #include "engraving/dom/factory.h"
 #include "engraving/dom/layoutbreak.h"
+#include "engraving/dom/linkedobjects.h"
 #include "engraving/dom/masterscore.h"
 #include "engraving/dom/measure.h"
+#include "engraving/dom/staff.h"
 #include "engraving/editing/transaction/transaction.h"
 
 #include "utils/scorerw.h"
+#include "utils/testutils.h"
 
 using namespace mu::engraving;
 
@@ -164,4 +168,73 @@ TEST_F(Engraving_BowPressureTests, heightChangeResizesTriangle)
     ASSERT_TRUE(segment->ldata()->apex);
     EXPECT_DOUBLE_EQ(segment->ldata()->polygon.front().y(), -defaultHeight);
     EXPECT_DOUBLE_EQ(segment->ldata()->apex->y(), 0.0);
+}
+
+TEST_F(Engraving_BowPressureTests, rangeDeleteShortensBowPressure)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(2, 1));
+
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        score->select(score->firstMeasure(), SelectType::SINGLE, 0);
+        score->cmdDeleteSelection();
+    });
+    ASSERT_EQ(score->spannerMap().map().size(), 1u);
+    EXPECT_EQ(bowPressure->tick(), Fraction(1, 1));
+    EXPECT_EQ(bowPressure->ticks(), Fraction(1, 1));
+
+    score->undoRedo(true, nullptr);
+    EXPECT_EQ(bowPressure->tick(), Fraction(0, 1));
+    EXPECT_EQ(bowPressure->ticks(), Fraction(2, 1));
+}
+
+TEST_F(Engraving_BowPressureTests, addedToLinkedStaffPropagatesHeight)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        Staff* staff = score->staff(0);
+        Staff* linkedStaff = Factory::createStaff(staff->part());
+        linkedStaff->initFromStaffType(staff->staffType(Fraction(0, 1)));
+        score->undoInsertStaff(linkedStaff, 1, false);
+        Excerpt::cloneStaff(staff, linkedStaff);
+    });
+
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(1, 1));
+    ASSERT_EQ(score->spannerMap().map().size(), 2u);
+    ASSERT_TRUE(bowPressure->links());
+    ASSERT_EQ(bowPressure->links()->size(), 2u);
+
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_HEIGHT, Spatium(2.5));
+    });
+    for (EngravingObject* linked : *bowPressure->links()) {
+        EXPECT_EQ(toBowPressure(linked)->bowPressureHeight(), Spatium(2.5));
+    }
+}
+
+TEST_F(Engraving_BowPressureTests, partHeightChangeStaysInPart)
+{
+    std::unique_ptr<MasterScore> score(ScoreRW::readScore(SPANNERS_DATA_DIR + u"linked-hairpin-range.mscx"));
+    ASSERT_TRUE(score);
+    BowPressure* bowPressure = addBowPressure(score.get(), Fraction(1, 1));
+    TestUtils::createPart(score.get());
+    ASSERT_TRUE(bowPressure->links());
+    ASSERT_EQ(bowPressure->links()->size(), 2u);
+    BowPressure* partBowPressure = toBowPressure(bowPressure->links()->front() == bowPressure
+                                                 ? bowPressure->links()->back() : bowPressure->links()->front());
+    ASSERT_NE(partBowPressure->score(), score.get());
+
+    // A change in the score reaches the part, a change in the part stays there
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_HEIGHT, Spatium(2.5));
+    });
+    EXPECT_EQ(partBowPressure->bowPressureHeight(), Spatium(2.5));
+
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Engraving bow pressure tests"), [&](Transaction&) {
+        partBowPressure->undoChangeProperty(Pid::BOW_PRESSURE_HEIGHT, Spatium(4.0));
+    });
+    EXPECT_EQ(partBowPressure->bowPressureHeight(), Spatium(4.0));
+    EXPECT_EQ(bowPressure->bowPressureHeight(), Spatium(2.5));
 }

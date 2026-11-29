@@ -1299,6 +1299,7 @@ muse::ByteArray Selection::symbolListMimeData() const
         case ElementType::PICK_SCRAPE_SEGMENT:
         case ElementType::TEXTLINE_SEGMENT:
         case ElementType::PEDAL_SEGMENT:
+        case ElementType::BOW_PRESSURE_SEGMENT:
             e = toSpannerSegment(e)->spanner();
             [[fallthrough]];
         case ElementType::SLUR:
@@ -1315,6 +1316,7 @@ muse::ByteArray Selection::symbolListMimeData() const
         case ElementType::PICK_SCRAPE:
         case ElementType::TEXTLINE:
         case ElementType::PEDAL:
+        case ElementType::BOW_PRESSURE:
             seg = toSpanner(e)->startSegment();
             break;
         default:

@@ -32,7 +32,6 @@
 
 #include "../../dom/barline.h"
 #include "../../dom/bend.h"
-#include "../../dom/bowpressure.h"
 #include "../../dom/box.h"
 #include "../../dom/bracket.h"
 #include "../../dom/breath.h"
@@ -122,6 +121,7 @@ class EngravingItem;
 
 class BagpipeEmbellishment;
 class Beam;
+class BowPressureSegment;
 
 class Chord;
 

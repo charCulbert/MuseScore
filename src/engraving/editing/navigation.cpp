@@ -816,6 +816,7 @@ EngravingItem* Score::nextElement()
         case ElementType::RASGUEADO_SEGMENT:
         case ElementType::HARMONIC_MARK_SEGMENT:
         case ElementType::PICK_SCRAPE_SEGMENT:
+        case ElementType::BOW_PRESSURE_SEGMENT:
         case ElementType::PEDAL_SEGMENT: {
             SpannerSegment* s = toSpannerSegment(e);
             Spanner* sp = s->spanner();
@@ -1071,6 +1072,7 @@ EngravingItem* Score::prevElement()
         case ElementType::OTTAVA_SEGMENT:
         case ElementType::TRILL_SEGMENT:
         case ElementType::VIBRATO_SEGMENT:
+        case ElementType::BOW_PRESSURE_SEGMENT:
         case ElementType::PEDAL_SEGMENT: {
             SpannerSegment* s = toSpannerSegment(e);
             Spanner* sp = s->spanner();

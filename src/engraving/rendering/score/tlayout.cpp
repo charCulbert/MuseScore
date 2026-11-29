@@ -46,6 +46,7 @@
 #include "dom/barline.h"
 #include "dom/beam.h"
 #include "dom/bend.h"
+#include "dom/bowpressure.h"
 #include "dom/box.h"
 #include "dom/bracket.h"
 #include "dom/breath.h"
@@ -229,7 +230,7 @@ void TLayout::layoutItem(EngravingItem* item, LayoutContext& ctx)
     case ElementType::BEND:
         layoutBend(item_cast<const Bend*>(item), static_cast<Bend::LayoutData*>(ldata));
         break;
-    case ElementType::BOW_PRESSURE:     layoutLine(item_cast<BowPressure*>(item), ctx);
+    case ElementType::BOW_PRESSURE: layoutLine(item_cast<BowPressure*>(item), ctx);
         break;
     case ElementType::BOW_PRESSURE_SEGMENT: layoutBowPressureSegment(item_cast<BowPressureSegment*>(item), ctx);
         break;
@@ -1437,12 +1438,13 @@ void TLayout::layoutBowPressureSegment(BowPressureSegment* item, LayoutContext&)
         }
     }
 
-    // Thickness changes linearly from 0 at either end to the full height at the apex
+    // Thickness changes linearly from 0 at either end to the full height at the apex.
+    // The apex is always in the middle; a property for its position could replace this constant.
     static constexpr double APEX_PROGRESS = 0.5;
     const double height = bowPressure->bowPressureHeight().val() * item->spatium();
     auto thickness = [height](double progress) {
         if (progress <= APEX_PROGRESS) {
-            return APEX_PROGRESS > 0.0 ? height * progress / APEX_PROGRESS : height;
+            return height * progress / APEX_PROGRESS;
         }
         return height * (1.0 - progress) / (1.0 - APEX_PROGRESS);
     };
