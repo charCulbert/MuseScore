@@ -33,9 +33,22 @@ BowPressureSegment::BowPressureSegment(BowPressure* sp)
 {
 }
 
+PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
+{
+    if (pid == Pid::BOW_PRESSURE_HEIGHT) {
+        return PropertyDelegate(spanner());
+    }
+    return LineSegment::resolvePropertyDelegate(pid);
+}
+
+static const ElementStyle bowPressureStyle {
+    { Sid::bowPressureHeight, Pid::BOW_PRESSURE_HEIGHT },
+};
+
 BowPressure::BowPressure(DummyParent* parent)
     : SLine(ElementType::BOW_PRESSURE, parent)
 {
+    initElementStyle(&bowPressureStyle);
 }
 
 LineSegment* BowPressure::createLineSegment()
@@ -44,5 +57,28 @@ LineSegment* BowPressure::createLineSegment()
     seg->setTrack(track());
     seg->setColor(lineColor());
     return seg;
+}
+
+PropertyValue BowPressure::getProperty(Pid propertyId) const
+{
+    switch (propertyId) {
+    case Pid::BOW_PRESSURE_HEIGHT:
+        return m_bowPressureHeight;
+    default:
+        return SLine::getProperty(propertyId);
+    }
+}
+
+bool BowPressure::setProperty(Pid propertyId, const PropertyValue& val)
+{
+    switch (propertyId) {
+    case Pid::BOW_PRESSURE_HEIGHT:
+        m_bowPressureHeight = val.value<Spatium>();
+        break;
+    default:
+        return SLine::setProperty(propertyId, val);
+    }
+    triggerLayout();
+    return true;
 }
 }

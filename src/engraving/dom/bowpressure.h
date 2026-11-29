@@ -38,6 +38,8 @@ public:
     BowPressureSegment* clone() const override { return new BowPressureSegment(*this); }
 
     BowPressure* bowPressure() const { return toBowPressure(spanner()); }
+
+    PropertyDelegate resolvePropertyDelegate(Pid) const override;
 };
 
 /// Bow pressure triangle; its thickness indicates the amount of bow pressure.
@@ -55,5 +57,14 @@ public:
     Anchor anchor() const override { return Anchor::SEGMENT; }
 
     LineSegment* createLineSegment() override;
+
+    Spatium bowPressureHeight() const { return m_bowPressureHeight; }
+    void setBowPressureHeight(Spatium val) { m_bowPressureHeight = val; }
+
+    PropertyValue getProperty(Pid propertyId) const override;
+    bool setProperty(Pid propertyId, const PropertyValue&) override;
+
+private:
+    Spatium m_bowPressureHeight;
 };
 } // namespace mu::engraving

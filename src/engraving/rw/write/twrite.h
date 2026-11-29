@@ -41,6 +41,7 @@ class BagpipeEmbellishment;
 class BarLine;
 class Beam;
 class Bend;
+class BowPressure;
 class Box;
 class HBox;
 class VBox;
@@ -192,6 +193,7 @@ public:
     static void write(const BarLine* item, XmlWriter& xml, WriteContext& ctx);
     static void write(const Beam* item, XmlWriter& xml, WriteContext& ctx);
     static void write(const Bend* item, XmlWriter& xml, WriteContext& ctx);
+    static void write(const BowPressure* item, XmlWriter& xml, WriteContext& ctx);
     static void write(const Box* item, XmlWriter& xml, WriteContext& ctx);
     static void write(const HBox* item, XmlWriter& xml, WriteContext& ctx);
     static void write(const VBox* item, XmlWriter& xml, WriteContext& ctx);

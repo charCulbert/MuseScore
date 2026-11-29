@@ -408,6 +408,8 @@ enum class Sid : short {
     vibratoPosAbove,
     vibratoPosBelow,
 
+    bowPressureHeight,
+
     harmonyFretDist,
     minHarmonyDistance,
     harmonyHarmonyDistance,

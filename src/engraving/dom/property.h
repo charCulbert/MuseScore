@@ -198,6 +198,7 @@ enum class Pid : short {
     NUMBERS_ONLY,
     TRILL_TYPE,
     VIBRATO_TYPE,
+    BOW_PRESSURE_HEIGHT,
     HAIRPIN_CIRCLEDTIP,
 
     HAIRPIN_TYPE,

@@ -405,6 +405,8 @@ const std::array<StyleDef::StyleValue, size_t(Sid::STYLES)> StyleDef::styleValue
     styleDef(vibratoPosAbove,                            PointF(.0, -1)),
     styleDef(vibratoPosBelow,                            PointF(.0, 1)),
 
+    styleDef(bowPressureHeight,                          1.0_sp),
+
     styleDef(harmonyFretDist,                            1.0_sp),
     styleDef(minHarmonyDistance,                         0.5_sp),
     styleDef(harmonyHarmonyDistance,                     0.5_sp),

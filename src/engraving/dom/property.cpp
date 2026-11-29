@@ -191,6 +191,7 @@ static constexpr PropertyMetaData propertyList[] = {
     { Pid::NUMBERS_ONLY,                        P_TYPE::BOOL,                      PropertyGroup::APPEARANCE, false, "numbersOnly",                     QT_TRANSLATE_NOOP("engraving/propertyName", "numbers only") },
     { Pid::TRILL_TYPE,                          P_TYPE::INT,                       PropertyGroup::APPEARANCE, false, "subtype",                         QT_TRANSLATE_NOOP("engraving/propertyName", "trill type") },
     { Pid::VIBRATO_TYPE,                        P_TYPE::INT,                       PropertyGroup::APPEARANCE, false, "subtype",                         QT_TRANSLATE_NOOP("engraving/propertyName", "vibrato type") },
+    { Pid::BOW_PRESSURE_HEIGHT,                 P_TYPE::SPATIUM,                   PropertyGroup::APPEARANCE, false, "bowPressureHeight",               QT_TRANSLATE_NOOP("engraving/propertyName", "bow pressure height") },
     { Pid::HAIRPIN_CIRCLEDTIP,                  P_TYPE::BOOL,                      PropertyGroup::APPEARANCE, false, "hairpinCircledTip",               QT_TRANSLATE_NOOP("engraving/propertyName", "hairpin with circled tip") },
 
     { Pid::HAIRPIN_TYPE,                        P_TYPE::INT,                       PropertyGroup::APPEARANCE, true,  "subtype",                         QT_TRANSLATE_NOOP("engraving/propertyName", "hairpin type") },
